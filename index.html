@@ -2029,7 +2029,6 @@ function bindEvents() {
       );
     }
   );
-
   $("resetProgress").addEventListener(
     "click",
     () => {
@@ -2049,4 +2048,83 @@ function bindEvents() {
       updateSchedule();
       saveState();
 
-      setStatus(
+      setStatus("A fresh adventure is ready.");
+
+      refreshVoices();
+      render();
+    }
+  );
+
+  document.addEventListener(
+    "visibilitychange",
+    () => {
+      if (document.hidden) {
+        stopSpeech();
+        return;
+      }
+
+      if (state.visit !== localISO()) {
+        state.visit = localISO();
+        state.day = recommendedDay();
+
+        saveState();
+        render();
+      }
+    }
+  );
+
+  window.addEventListener(
+    "pagehide",
+    stopSpeech
+  );
+
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.addEventListener(
+      "voiceschanged",
+      refreshVoices
+    );
+  }
+}
+
+/* START THE APP */
+
+try {
+  buildCurriculum();
+
+  state = loadState();
+
+  updateSchedule();
+
+  if (state.visit !== localISO()) {
+    state.visit = localISO();
+    state.day = recommendedDay();
+  }
+
+  bindEvents();
+  saveState();
+  render();
+  refreshVoices();
+
+  setTimeout(refreshVoices, 500);
+  setTimeout(refreshVoices, 1800);
+
+} catch (error) {
+  $("play").replaceChildren(
+    element(
+      "h2",
+      "",
+      "The adventure could not start"
+    ),
+    element(
+      "p",
+      "",
+      error.message
+    )
+  );
+
+  console.error(error);
+}
+</script>
+
+</body>
+</html>
