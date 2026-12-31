@@ -1,0 +1,2052 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dino Chinese Adventure</title>
+
+<style>
+:root {
+  --forest: #215c45;
+  --cream: #fffaf0;
+  --gold: #ffdb75;
+  --ink: #203c32;
+  --muted: #58675e;
+  --border: #cbdcc9;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 12% 10%, #e4f1cf 0, transparent 32%),
+    linear-gradient(#f1f8e8, var(--cream));
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  min-height: 100vh;
+}
+
+button, input, select { font: inherit; }
+
+button {
+  border: 2px solid transparent;
+  border-radius: 18px;
+  background: var(--forest);
+  color: white;
+  min-height: 52px;
+  padding: 12px 19px;
+  font-weight: 750;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:hover:not(:disabled) { filter: brightness(1.08); }
+
+button:disabled {
+  opacity: .45;
+  cursor: default;
+}
+
+button.secondary {
+  background: white;
+  color: var(--forest);
+  border-color: var(--border);
+}
+
+button.gold {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+button.quiet {
+  background: transparent;
+  color: var(--forest);
+  border-color: var(--border);
+  font-size: .9rem;
+}
+
+:focus-visible {
+  outline: 4px solid #d17b00;
+  outline-offset: 4px;
+}
+
+header, main, footer {
+  width: min(960px, calc(100% - 28px));
+  margin: auto;
+}
+
+header {
+  padding: 24px 0 12px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+h1 {
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  margin: 0;
+}
+
+h2 { margin-top: 0; }
+p { line-height: 1.6; }
+
+.subtitle, .muted {
+  color: var(--muted);
+  font-size: .95rem;
+}
+
+.subtitle { margin: 5px 0 0; }
+
+.panel {
+  border: 2px solid var(--border);
+  border-radius: 28px;
+  background: rgba(255,255,255,.96);
+  box-shadow: 0 12px 35px #26452b0c;
+  padding: clamp(18px, 4vw, 32px);
+  margin: 16px 0;
+}
+
+.row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.between { justify-content: space-between; }
+.center { text-align: center; }
+
+.actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+
+.badge {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 7px 12px;
+  background: #edf5e6;
+  color: var(--forest);
+  font-size: .9rem;
+  font-weight: 700;
+}
+
+.dino {
+  font-size: 76px;
+  line-height: 1.2;
+  display: block;
+  margin: 8px;
+}
+
+.big-character, .sentence, .choice, .han {
+  font-family:
+    "Microsoft JhengHei", "PingFang TC", "Noto Sans TC",
+    sans-serif;
+}
+
+.big-character {
+  display: inline-grid;
+  place-items: center;
+  width: min(230px, 65vw);
+  height: min(230px, 65vw);
+  margin: 12px 0;
+  font-size: clamp(92px, 23vw, 145px);
+  border-radius: 36px;
+  background: #eff8df;
+  color: var(--forest);
+  border: 3px dashed #aec993;
+}
+
+.big-character.new {
+  background: #fff2bd;
+  border-color: #d7ad43;
+}
+
+.context {
+  font-size: clamp(23px, 5vw, 34px);
+  margin: 12px 0;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  max-width: 540px;
+  margin: 25px auto;
+}
+
+.choice {
+  background: #fff4d5;
+  color: var(--ink);
+  border: 3px solid #e7cd86;
+  border-radius: 45% 45% 35% 35%;
+  min-height: 140px;
+  font-size: clamp(48px, 12vw, 78px);
+}
+
+.sentence {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 28px auto;
+  min-height: 86px;
+  align-items: center;
+}
+
+.tile {
+  background: #edf5e8;
+  color: var(--ink);
+  border: 2px solid #cadac2;
+  border-radius: 15px;
+  min-width: 55px;
+  min-height: 70px;
+  padding: 6px;
+  font-size: clamp(32px, 7vw, 48px);
+  font-weight: 500;
+}
+
+.tile.new {
+  background: #fff0b0;
+  border-color: #d7ad43;
+}
+
+.tile.hidden {
+  background: #f5f5ef;
+  color: #98a08e;
+  opacity: 1;
+  border-style: dashed;
+}
+
+.punctuation {
+  font-size: 38px;
+  width: 22px;
+}
+
+progress {
+  width: 100%;
+  height: 15px;
+  accent-color: var(--forest);
+  margin: 12px 0;
+}
+
+#status {
+  min-height: 30px;
+  text-align: center;
+  color: var(--forest);
+  font-weight: 700;
+  margin: 10px 0;
+}
+
+.notice {
+  border-radius: 16px;
+  background: #fff0c6;
+  padding: 14px 17px;
+  line-height: 1.6;
+  margin: 12px 0;
+}
+
+.notice:empty { display: none; }
+
+label {
+  display: block;
+  font-weight: 650;
+  margin: 16px 0 7px;
+}
+
+input[type="date"], select {
+  max-width: 100%;
+  width: 100%;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  background: white;
+  color: var(--ink);
+  min-height: 48px;
+}
+
+input[type="range"] { width: min(350px, 100%); }
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1.5;
+}
+
+input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+}
+
+details > summary {
+  cursor: pointer;
+  font-weight: 750;
+  min-height: 40px;
+  padding: 8px 0;
+}
+
+.table-wrap { overflow-x: auto; }
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: .92rem;
+}
+
+th, td {
+  text-align: left;
+  padding: 11px 9px;
+  border-bottom: 1px solid #e0e8dc;
+  vertical-align: top;
+}
+
+td.han {
+  font-size: 23px;
+  letter-spacing: 5px;
+  min-width: 115px;
+}
+
+.collection {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 43px;
+  margin: 20px 0;
+}
+
+footer {
+  color: var(--muted);
+  font-size: .88rem;
+  padding: 12px 0 35px;
+  line-height: 1.6;
+}
+
+.hatch { animation: hatch .6s ease-out; }
+
+@keyframes hatch {
+  0% { transform: scale(.6) rotate(-10deg); }
+  60% { transform: scale(1.15) rotate(6deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (max-width: 460px) {
+  .choices { gap: 8px; }
+  .choice { min-height: 112px; }
+  .tile { min-width: 44px; min-height: 58px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <h1>🦕 Dino Chinese Adventure</h1>
+    <p class="subtitle">
+      Traditional characters · Cantonese listening · Little daily adventures
+    </p>
+  </div>
+  <button id="todayButton" class="secondary">📅 Today's adventure</button>
+</header>
+
+<main>
+  <div id="storageWarning" class="notice" role="status"></div>
+  <div id="audioNotice" class="notice" role="status"></div>
+
+  <div id="lessonMeta" class="row between"></div>
+
+  <section
+    id="play"
+    class="panel"
+    aria-label="Reading adventure">
+  </section>
+
+  <p id="status" role="status" aria-live="polite"></p>
+
+  <details id="parentControls" class="panel">
+    <summary>🌿 Parent controls and curriculum</summary>
+
+    <p class="muted">
+      Keep sessions short and shared. You can stop at any point.
+      Completing an activity means “we practised,” not
+      “my child mastered it.” These controls are a convenience,
+      not a child-security lock.
+    </p>
+
+    <label for="voiceSelect">Cantonese voice</label>
+    <select id="voiceSelect"></select>
+    <p id="voiceInfo" class="muted"></p>
+
+    <div class="row">
+      <button id="testVoice" class="secondary">🔊 Test voice</button>
+      <button id="refreshVoices" class="quiet">Refresh voices</button>
+      <button id="stopAudio" class="quiet">Stop audio</button>
+    </div>
+
+    <label for="speechRate">
+      Reading speed: <span id="rateLabel"></span>
+    </label>
+    <input
+      id="speechRate"
+      type="range"
+      min="0.55"
+      max="1"
+      step="0.05">
+
+    <label for="startDate">First lesson date</label>
+    <input id="startDate" type="date">
+
+    <p class="muted">
+      The schedule uses five weekdays a week and skips weekends.
+      A weekend start date moves the first lesson to Monday.
+      Changing the date does not erase completed lessons.
+    </p>
+
+    <label class="check">
+      <input id="previewAll" type="checkbox">
+      Parent preview: allow future lessons
+    </label>
+
+    <label for="lessonSelect">Choose a lesson</label>
+    <select id="lessonSelect"></select>
+
+    <div class="actions">
+      <button id="repeatLesson" class="secondary">
+        🔁 Restart this lesson
+      </button>
+      <button id="exportProgress" class="quiet">
+        Download progress backup
+      </button>
+      <button id="resetProgress" class="quiet">
+        Reset all progress
+      </button>
+    </div>
+
+    <h3>Character introduction map</h3>
+
+    <p class="muted">
+      Gold tiles are characters first introduced in that lesson.
+      Review cards include up to three older characters,
+      prioritizing those reviewed least recently.
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Lesson</th>
+            <th>Theme</th>
+            <th>New characters</th>
+            <th>Total introduced</th>
+          </tr>
+        </thead>
+        <tbody id="curriculumTable"></tbody>
+      </table>
+    </div>
+
+    <p id="validationInfo" class="muted"></p>
+  </details>
+</main>
+
+<footer>
+  No microphone, account, or analytics is used by this code.
+  Progress is saved in this browser when storage is available.
+  Speech is supplied by your device/browser; some voices use an
+  online service. Written Chinese is read in Cantonese, not rewritten
+  as conversational Cantonese. Check unfamiliar or ambiguous
+  pronunciations with a fluent speaker.
+</footer>
+
+<script>
+"use strict";
+
+/* ============================================================
+   CURRICULUM
+   13 weeks × 5 lessons × 10 sentences = 650 sentences.
+   ============================================================ */
+
+const WEEKS = [
+  {
+    theme: "Family and first sentences",
+    add: ["我你媽爸愛", "好看", "的是", "大小人", "不有嗎也"],
+    text: `
+我愛媽媽。|我愛爸爸。|媽媽愛我。|爸爸愛我。|我愛你。|你愛我。|你愛媽媽。|你愛爸爸。|媽媽愛你。|爸爸愛你。
+媽媽好。|爸爸好。|你好。|我看媽媽。|我看爸爸。|媽媽看我。|爸爸看我。|你看媽媽。|你看爸爸。|我看你。
+你是我的媽媽。|你是我的爸爸。|我愛我的媽媽。|我愛我的爸爸。|你看我的媽媽。|你看我的爸爸。|媽媽的媽媽愛我。|爸爸的爸爸愛我。|媽媽愛我的爸爸。|爸爸愛我的媽媽。
+媽媽是大人。|爸爸是大人。|大人愛我。|我愛大人。|大人看我。|我看大人。|小小的我愛媽媽。|小小的我愛爸爸。|媽媽愛小小的我。|爸爸愛小小的我。
+我也愛媽媽。|我也愛爸爸。|我有媽媽。|我有爸爸。|你有媽媽嗎？|你有爸爸嗎？|你是大人嗎？|我不是大人。|媽媽愛我嗎？|爸爸也愛我。
+`
+  },
+
+  {
+    theme: "People and home",
+    add: ["這那", "他她", "在家", "來去", ""],
+    text: `
+這是媽媽。|那是爸爸。|這是我。|那是你。|這是我的媽媽。|那是我的爸爸。|這是你的媽媽嗎？|那是你的爸爸嗎？|這不是爸爸。|那不是媽媽。
+他是爸爸。|她是媽媽。|他愛我。|她也愛我。|我愛他。|我也愛她。|你看他。|你看她。|他是你的爸爸嗎？|她是你的媽媽嗎？
+我在家。|你在家嗎？|媽媽在家。|爸爸也在家。|這是我的家。|那是你的家嗎？|我的家好大。|她在家嗎？|他不在家。|我愛我的家。
+媽媽來。|爸爸來。|你來我家。|我去你家。|他來我家。|她去你家。|媽媽來我家。|爸爸去你家。|你來嗎？|你去嗎？
+這是他的家。|那是她的家。|他在家嗎？|她也在家嗎？|媽媽不在家。|爸爸在家。|你來看我。|我去看你。|他來看媽媽。|她去看爸爸。
+`
+  },
+
+  {
+    theme: "Food and everyday needs",
+    add: ["要吃", "喝水", "飯了", "和都", ""],
+    text: `
+我要吃。|你要吃嗎？|媽媽要吃。|爸爸也要吃。|他要吃。|她不吃。|我不吃。|你吃嗎？|媽媽在家吃。|爸爸也在家吃。
+我要喝水。|你要喝水嗎？|媽媽喝水。|爸爸也喝水。|他在喝水。|她也在喝水。|我有水。|你有水嗎？|這是我的水。|那是你的水嗎？
+我要吃飯。|你要吃飯嗎？|媽媽吃飯了。|爸爸喝水了。|我吃飯了。|他來了。|她去了你家。|媽媽在家吃飯。|這是我的飯。|爸爸在家吃飯嗎？
+我和媽媽吃飯。|我和爸爸喝水。|你和我都在家。|他和她都來了。|媽媽和爸爸都愛我。|我和你都要吃飯。|他和她都喝水。|媽媽和我都吃飯了。|爸爸和我都在家。|你和媽媽都來了嗎？
+媽媽，你要喝水嗎？|爸爸，你要吃飯嗎？|我要和你吃飯。|她來我家吃飯。|他去你家喝水。|我和你都愛媽媽。|這是爸爸的飯。|那是媽媽的水。|媽媽不在家吃飯。|爸爸也來吃飯了。
+`
+  },
+
+  {
+    theme: "Counting and pets",
+    add: ["一個", "隻貓", "兩狗", "很可", ""],
+    text: `
+這是一個人。|那也是一個人。|媽媽是一個大人。|爸爸也是一個大人。|我看一個人。|你看那個人。|這個人是爸爸。|那個人是媽媽。|爸爸一個人在家。|媽媽也一個人在家嗎？
+這是一隻貓。|那也是一隻貓。|我有一隻貓。|你有一隻貓嗎？|小貓在喝水。|大貓在吃飯。|媽媽看小貓。|爸爸也看小貓。|這隻貓好小。|那隻貓好大。
+這是一隻狗。|那是兩隻貓。|我有兩隻狗。|你有兩隻貓嗎？|小狗喝水了。|大狗在家。|兩隻小貓都來了。|兩隻小狗都要吃飯。|貓和狗都在家。|我愛小貓和小狗。
+小貓很可愛。|小狗也很可愛。|這隻貓很小。|那隻狗很大。|我的小貓很好。|你的小狗很可愛。|兩隻貓都很小。|兩隻狗都很大。|媽媽很愛小貓。|爸爸也很愛小狗。
+這是我的小貓。|那是你的小狗。|小貓要喝水嗎？|小狗要吃飯嗎？|兩隻小貓都在家。|兩隻小狗都來了。|我和媽媽看小貓。|你和爸爸看小狗。|這隻狗不是我的。|那隻貓很可愛。
+`
+  },
+
+  {
+    theme: "Position and doors",
+    add: ["上下", "裡外面", "門開", "關", ""],
+    text: `
+小貓上來了。|小狗下去了。|你上來。|我下去。|媽媽上來了。|爸爸下來了。|小貓要上去。|小狗要下來。|他上去了嗎？|她也下來了。
+小貓在裡面。|小狗在外面。|我在家裡。|媽媽在家外面。|爸爸在裡面嗎？|你在外面嗎？|小貓在上面。|小狗在下面。|兩隻貓都在裡面。|兩隻狗都在外面。
+門開了。|媽媽開門。|爸爸也開門。|小貓在門外。|小狗在門裡。|你在門外嗎？|他在門裡嗎？|媽媽來開門。|爸爸去開門。|這個門很大。
+門關了。|媽媽關門了。|爸爸也關門了。|你要關門嗎？|我不關門。|媽媽在裡面關門。|爸爸在外面開門。|小貓在門外喝水。|小狗在門裡吃飯。|這個門關了嗎？
+小貓在家裡。|小狗在家外面。|媽媽在門外。|爸爸在門裡。|我來開門。|你去關門。|兩隻貓都在上面。|兩隻狗都在下面。|小貓下來喝水了。|小狗上來吃飯了。
+`
+  },
+
+  {
+    theme: "Books, vehicles, and play",
+    add: ["書車", "球玩", "走跑", "坐回", ""],
+    text: `
+我看書。|媽媽也看書。|這是我的書。|那是你的車嗎？|爸爸開車。|媽媽在車上。|小狗在車裡。|小貓在車外面。|這個車門開了。|那個車門關了。
+我有一個球。|你有兩個球嗎？|這是我的球。|那是小狗的球。|我要玩球。|媽媽和我玩球。|爸爸也來玩。|小貓在玩球。|小狗也要玩。|兩隻小狗都在玩。
+我走了。|你走嗎？|媽媽在走。|爸爸在跑。|小貓跑來了。|小狗跑去了門外。|我和你都要跑。|他走來了。|她也走來了。|小狗不跑了。
+我坐下了。|你也坐下。|媽媽坐在車裡。|爸爸回家了。|我也要回家。|小貓跑回來了。|小狗走回去了。|媽媽坐下看書。|爸爸坐下喝水。|你要坐車回家嗎？
+我和爸爸玩球。|媽媽在家看書。|小狗跑去玩球。|小貓坐在門外。|這個球很大。|那個球很小。|你坐下喝水。|他走回家了。|她坐車來了。|我和媽媽都回家了。
+`
+  },
+
+  {
+    theme: "Days, weather, and sky",
+    add: ["今天", "明雨", "太陽", "月亮", ""],
+    text: `
+今天我在家。|今天媽媽看書。|今天爸爸開車。|今天我要玩球。|今天小貓來了。|今天小狗也來了。|今天你來我家嗎？|今天他在喝水。|今天她坐車回家。|今天我和媽媽都在家。
+明天你來嗎？|明天我要看書。|明天爸爸在家。|明天媽媽開車。|今天下雨了。|外面下雨了。|下雨了，我在家。|小貓在門裡看雨。|明天也下雨嗎？|今天我不去外面玩。
+今天有太陽。|太陽在天上。|太陽很大。|今天的太陽很大。|媽媽很愛太陽。|小貓在外面玩。|小狗也在外面玩。|今天不下雨。|明天有太陽嗎？|有太陽了，我去外面玩。
+月亮在天上。|我看月亮。|媽媽也看月亮。|今天的月亮很大。|月亮很亮。|小貓在看月亮。|小狗也在看月亮。|你看，那是月亮。|今天有月亮嗎？|我和爸爸都愛看月亮。
+今天有太陽嗎？|明天也下雨嗎？|我和媽媽在家看書。|爸爸坐車回家了。|小貓在門裡看雨。|小狗在外面玩球。|太陽在天上。|月亮也在天上。|今天的月亮很亮。|明天你來我家玩嗎？
+`
+  },
+
+  {
+    theme: "Colors and plants",
+    add: ["紅花", "黃草", "藍樹", "白黑", ""],
+    text: `
+這是紅花。|那也是紅花。|花開了。|紅花開了。|我愛紅花。|媽媽也愛紅花。|這個球是紅的。|那個車門是紅的。|小貓看紅花。|小狗在花下面。
+這是黃花。|那是小草。|黃花開了。|小草很小。|我愛小草。|媽媽看黃花。|這個球是黃的。|那個球是紅的。|小狗在草上玩。|小貓也在草上玩。
+天是藍的。|這個球是藍的。|那個車門也是藍的。|這是大樹嗎？|大樹很大。|小樹很小。|樹下面有花。|小貓在樹上。|小狗在樹下面。|我和爸爸看大樹。
+這是白花。|那是紅花。|這隻貓是白的。|那隻狗是黑的。|我有一個白球。|你有一個黑球。|白貓在樹下。|黑狗在門外。|兩隻白貓都很可愛。|兩隻黑狗都在玩。
+紅花開了。|黃花也開了。|白花很小。|小草在樹下。|天很藍。|我的球是紅的。|你的球是黃的。|白貓在看花。|黑狗在草上跑。|媽媽和我都愛花。
+`
+  },
+
+  {
+    theme: "Body, washing, and feelings",
+    add: ["手洗", "腳頭", "眼睛", "笑哭", ""],
+    text: `
+我洗手。|你也洗手。|媽媽在洗手。|爸爸洗手了。|這是我的手。|那是你的手。|我的手很小。|爸爸的手很大。|我要喝水，也要洗手。|我和媽媽都洗手了。
+這是我的腳。|我的腳很小。|爸爸的腳很大。|我有兩隻腳。|我也有兩隻手。|媽媽洗頭。|爸爸洗腳。|我也要洗頭。|小貓的頭很小。|小狗的頭很大。
+這是我的眼睛。|我的眼睛很大。|媽媽的眼睛很亮。|小貓有兩隻眼睛。|小狗也有兩隻眼睛。|小貓的眼睛很大。|小狗的眼睛很黑。|你看她的眼睛。|他有大大的眼睛。|她也有大大的眼睛。
+我笑了。|媽媽也笑了。|爸爸在笑。|他哭了。|她也哭了。|小貓不哭。|小狗也不哭。|你笑了嗎？|他不哭了。|媽媽看我，我笑了。
+我有兩隻小手。|我有兩隻小腳。|媽媽有大大的眼睛。|爸爸在洗頭。|我在洗手。|小貓的頭很小。|小狗的腳很小。|她笑了，我也笑了。|他哭了，媽媽來了。|爸爸回家了，我笑了。
+`
+  },
+
+  {
+    theme: "Preferences and courtesy",
+    add: ["喜歡", "想給", "請謝", "對起", ""],
+    text: `
+我喜歡看書。|你喜歡玩球嗎？|媽媽喜歡紅花。|爸爸喜歡喝水。|我喜歡小貓。|你喜歡小狗嗎？|她喜歡白花。|他喜歡黃花。|我不喜歡下雨。|媽媽很喜歡我的笑。
+我想媽媽。|我也想爸爸。|我想喝水。|你想玩球嗎？|她想回家。|他想看書。|媽媽給我水。|爸爸給我一個球。|我給你一個球。|你給小貓水。
+請坐。|請喝水。|請吃飯。|請開門。|請關門。|謝謝你。|謝謝媽媽。|謝謝爸爸。|媽媽，請坐。|爸爸，謝謝你。
+對不起。|媽媽，對不起。|爸爸，對不起。|對不起，我要回家了。|小貓坐起來了。|小狗也坐起來了。|爸爸起來了。|媽媽也起來了。|我和你一起玩。|我和媽媽一起看書。
+我想和你一起玩。|你想和我一起看書嗎？|我喜歡和媽媽一起看花。|爸爸，請喝水。|媽媽，請坐。|謝謝你給我水。|謝謝你給我球。|對不起，我不玩了。|我想給小貓水。|我和你都是好人。
+`
+  },
+
+  {
+    theme: "Greetings, sleep, and stories",
+    add: ["早安", "晚睡", "覺說", "故事", ""],
+    text: `
+早安，媽媽。|早安，爸爸。|早安，小貓。|早安，小狗。|媽媽很早起來了。|爸爸也很早起來了。|我今天很早起來。|你今天也很早來。|他很早回家了。|她也很早回家了。
+晚安，媽媽。|晚安，爸爸。|晚安，小貓。|晚安，小狗。|小貓睡了。|小狗也睡了。|媽媽很晚回家。|爸爸今天不晚睡。|我想睡了。|你也想睡了嗎？
+我要睡覺。|小貓在睡覺。|小狗也在睡覺。|媽媽說早安。|爸爸說晚安。|我說謝謝你。|她說對不起。|他說他想回家。|媽媽說她要看書。|爸爸說他要喝水。
+媽媽說故事。|爸爸也說故事。|我喜歡媽媽的故事。|你喜歡爸爸的故事嗎？|這是小貓的故事。|那是小狗的故事。|我想看這個故事。|她也喜歡這個故事。|媽媽說故事，我笑了。|小貓在故事裡睡覺。
+早安，我起來了。|媽媽，我想喝水。|爸爸，請給我書。|我想看小狗的故事。|媽媽和我一起看書。|爸爸說了一個故事。|故事裡有兩隻小貓。|小貓在樹下睡覺。|晚安，我要睡覺了。|我愛你，媽媽。
+`
+  },
+
+  {
+    theme: "Friends and growing independence",
+    add: ["們朋友", "到見", "再", "能會", ""],
+    text: `
+我們是好朋友。|你們是好朋友嗎？|他們在玩球。|她們在看書。|我的朋友來了。|你的朋友很可愛。|我們一起喝水。|你們一起吃飯。|他們都喜歡小狗。|她們都喜歡紅花。
+我看到媽媽了。|我也看見爸爸了。|朋友到我家了。|我們到家了。|你到家了嗎？|小貓看到球了。|小狗看見朋友了。|媽媽看到紅花了。|爸爸看見月亮了。|我們都看到小狗了。
+再見，媽媽。|再見，爸爸。|朋友，再見。|明天再見。|我想再看書。|你想再玩球嗎？|請再說一個故事。|我們明天再來。|他想再喝水。|她想再看小貓。
+我會洗手。|你會開門嗎？|媽媽會開車。|爸爸會說故事。|我能坐這裡嗎？|你能給我水嗎？|我會關門。|我們會一起看書。|小狗會坐下。|我今天能去你家嗎？
+我們一起玩球。|你們一起看書。|他們都是我的朋友。|她們都會說故事。|我看到朋友了。|你能和我一起玩嗎？|請給我們水。|謝謝你們。|我們明天再見。|我也會洗手了。
+`
+  },
+
+  {
+    theme: "Mixed review",
+    add: ["", "", "", "", ""],
+    text: `
+這是我的家。|媽媽和爸爸都在家。|我和媽媽一起看書。|爸爸給我一個球。|我想和爸爸玩。|媽媽，請喝水。|爸爸，謝謝你。|我們都愛你。|今天我很早回家。|明天朋友要來我家。
+白貓在樹上。|黑狗在樹下。|小貓看見球了。|小狗跑來玩球。|兩隻小貓都很可愛。|兩隻小狗都要喝水。|我給小狗水。|小貓在門裡睡覺。|小狗在門外坐下了。|我喜歡小貓和小狗。
+今天有太陽。|明天會下雨嗎？|紅花和黃花都開了。|白花在樹下面。|小草很小。|天很藍。|我的球也是藍的。|我和朋友一起看花。|今天的月亮很亮。|媽媽喜歡這個月亮的故事。
+早安，媽媽。|我起來洗手了。|爸爸，請給我水。|我們一起吃飯。|今天我要去朋友家。|我和朋友一起玩球。|我們坐下看書。|爸爸來了，我們回家。|媽媽說了一個故事。|晚安，我要睡覺了。
+我會看這個故事。|我也會說故事。|故事裡有一隻白貓。|白貓有一個紅球。|小狗也想玩球。|白貓給小狗球。|小狗說謝謝你。|他們一起玩球。|他們都是好朋友。|我們明天再一起看書。
+`
+  }
+];
+
+/* ============================================================
+   HELPERS AND CURRICULUM CHECKS
+   ============================================================ */
+
+const $ = id => document.getElementById(id);
+
+const isHan = char => /\p{Script=Han}/u.test(char);
+
+const characters = text => Array.from(text).filter(isHan);
+
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function button(text, action, className = "") {
+  const node = element("button", className, text);
+  node.type = "button";
+  node.addEventListener("click", action);
+  return node;
+}
+
+function shuffle(items) {
+  const copy = [...items];
+
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+
+  return copy;
+}
+
+function localISO(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+function parseLocalDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value || "")) return null;
+
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(year, month - 1, day, 12);
+
+  return localISO(date) === value ? date : null;
+}
+
+function displayDate(date) {
+  return date.toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric"
+  });
+}
+
+const DAYS = [];
+const introduced = new Set();
+
+function buildCurriculum() {
+  WEEKS.forEach((week, weekIndex) => {
+    const rows = week.text
+      .trim()
+      .split(/\n+/)
+      .map(row => row.trim());
+
+    if (rows.length !== 5 || week.add.length !== 5) {
+      throw new Error(
+        `Week ${weekIndex + 1} must have five lessons.`
+      );
+    }
+
+    rows.forEach((row, dayIndex) => {
+      const added = Array.from(week.add[dayIndex]);
+
+      added.forEach(char => {
+        if (introduced.has(char)) {
+          throw new Error(`Character introduced twice: ${char}`);
+        }
+        introduced.add(char);
+      });
+
+      const sentences = row
+        .split("|")
+        .map(text => text.trim());
+
+      if (sentences.length !== 10) {
+        throw new Error(
+          `Week ${weekIndex + 1}, day ${dayIndex + 1}: ` +
+          "expected ten sentences."
+        );
+      }
+
+      sentences.forEach(sentence => {
+        characters(sentence).forEach(char => {
+          if (!introduced.has(char)) {
+            throw new Error(
+              `Character ${char} appears before introduction: ` +
+              sentence
+            );
+          }
+        });
+      });
+
+      DAYS.push({
+        index: DAYS.length,
+        week: weekIndex + 1,
+        weekday: dayIndex + 1,
+        theme: week.theme,
+        added,
+        known: [...introduced],
+        sentences
+      });
+    });
+  });
+
+  if (DAYS.length !== 65 || introduced.size !== 104) {
+    throw new Error("Curriculum totals are incorrect.");
+  }
+}
+
+/* ============================================================
+   SAVED PROGRESS AND DAILY SCHEDULE
+   ============================================================ */
+
+const STORAGE_KEY = "dino-cantonese-reading-v1";
+
+let state;
+let lessonDates = [];
+let currentUtterance = null;
+let cantoneseVoices = [];
+
+function defaults() {
+  return {
+    version: 1,
+    start: localISO(),
+    visit: localISO(),
+    day: 0,
+    preview: false,
+    voice: "",
+    rate: 0.8,
+    tick: 0,
+    charStats: {},
+    records: {},
+    completed: {}
+  };
+}
+
+function loadState() {
+  const fresh = defaults();
+
+  try {
+    const text = localStorage.getItem(STORAGE_KEY);
+    if (!text) return fresh;
+
+    const saved = JSON.parse(text);
+    if (!saved || saved.version !== 1) return fresh;
+
+    const result = { ...fresh, ...saved };
+
+    if (!parseLocalDate(result.start)) {
+      result.start = fresh.start;
+    }
+
+    if (
+      !Number.isInteger(result.day) ||
+      result.day < 0 ||
+      result.day >= DAYS.length
+    ) {
+      result.day = 0;
+    }
+
+    result.preview = result.preview === true;
+
+    result.voice =
+      typeof result.voice === "string" ? result.voice : "";
+
+    result.rate = Number(result.rate);
+
+    if (!Number.isFinite(result.rate)) {
+      result.rate = 0.8;
+    }
+
+    result.rate = Math.max(
+      0.55,
+      Math.min(1, result.rate)
+    );
+
+    result.tick =
+      Number.isFinite(result.tick) ? result.tick : 0;
+
+    ["charStats", "records", "completed"].forEach(key => {
+      if (
+        !result[key] ||
+        typeof result[key] !== "object" ||
+        Array.isArray(result[key])
+      ) {
+        result[key] = {};
+      }
+    });
+
+    return result;
+  } catch {
+    $("storageWarning").textContent =
+      "Progress could not be loaded. The app can still run.";
+
+    return fresh;
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(state)
+    );
+
+    $("storageWarning").textContent = "";
+  } catch {
+    $("storageWarning").textContent =
+      "This browser is not saving progress. Keep this tab open " +
+      "or enable site storage.";
+  }
+}
+
+function updateSchedule() {
+  lessonDates = [];
+  const date = parseLocalDate(state.start);
+
+  while (lessonDates.length < DAYS.length) {
+    const weekday = date.getDay();
+
+    if (weekday !== 0 && weekday !== 6) {
+      lessonDates.push(new Date(date));
+    }
+
+    date.setDate(date.getDate() + 1);
+  }
+}
+
+function dueIndex() {
+  const today = parseLocalDate(localISO());
+  let last = -1;
+
+  lessonDates.forEach((date, index) => {
+    if (date <= today) last = index;
+  });
+
+  return last;
+}
+
+function allowed(index) {
+  return state.preview || index <= dueIndex();
+}
+
+function recommendedDay() {
+  const due = dueIndex();
+
+  if (due < 0) return 0;
+
+  for (let i = 0; i <= due; i++) {
+    if (!state.completed[i]) return i;
+  }
+
+  return due;
+}
+
+function createRecord(index) {
+  const day = DAYS[index];
+  const old = index ? DAYS[index - 1].known : [];
+
+  const olderReview = [...old]
+    .sort((a, b) =>
+      (Number(state.charStats[a]) || 0) -
+      (Number(state.charStats[b]) || 0)
+    )
+    .slice(0, 3);
+
+  const deck = [
+    ...new Set([...day.added, ...olderReview])
+  ];
+
+  return {
+    stage: "cards",
+    deck,
+    questions: shuffle(deck).slice(
+      0,
+      Math.min(3, deck.length)
+    ),
+    card: 0,
+    quiz: 0,
+    sentence: 0,
+    reveal: 0
+  };
+}
+
+function getRecord() {
+  let record = state.records[state.day];
+
+  const validStages = [
+    "cards", "quiz", "sentences", "done"
+  ];
+
+  const valid =
+    record &&
+    validStages.includes(record.stage) &&
+    Array.isArray(record.deck) &&
+    record.deck.length > 0 &&
+    record.deck.every(char =>
+      DAYS[state.day].known.includes(char)
+    ) &&
+    Array.isArray(record.questions) &&
+    record.questions.length > 0 &&
+    record.questions.every(char =>
+      record.deck.includes(char)
+    ) &&
+    ["card", "quiz", "sentence", "reveal"].every(key =>
+      Number.isInteger(record[key]) && record[key] >= 0
+    ) &&
+    record.card <= record.deck.length &&
+    record.quiz <= record.questions.length &&
+    record.sentence < 10;
+
+  if (!valid) {
+    record = createRecord(state.day);
+    state.records[state.day] = record;
+    saveState();
+  }
+
+  return record;
+}
+
+function setStatus(message) {
+  $("status").textContent = message;
+}
+
+function selectDay(index) {
+  if (!allowed(index)) return;
+
+  stopSpeech();
+
+  state.day = index;
+  state.visit = localISO();
+
+  saveState();
+  setStatus("");
+  render();
+}
+
+/* ============================================================
+   CANTONESE AUDIO
+   No Mandarin fallback.
+   ============================================================ */
+
+function voiceKey(voice) {
+  return `${voice.voiceURI}|${voice.name}|${voice.lang}`;
+}
+
+function isCantoneseVoice(voice) {
+  const lang = String(voice.lang)
+    .replace(/_/g, "-")
+    .toLowerCase();
+
+  return (
+    /^yue(?:-|$)/.test(lang) ||
+    /^zh-(?:hant-)?hk(?:-|$)/.test(lang)
+  );
+}
+
+function stopSpeech() {
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+
+  currentUtterance = null;
+}
+
+function selectedVoice() {
+  return cantoneseVoices.find(
+    voice => voiceKey(voice) === state.voice
+  ) || cantoneseVoices[0] || null;
+}
+
+function refreshVoices() {
+  const select = $("voiceSelect");
+  select.replaceChildren();
+
+  if (!("speechSynthesis" in window)) {
+    select.append(
+      element(
+        "option",
+        "",
+        "Speech synthesis is not supported"
+      )
+    );
+
+    $("audioNotice").textContent =
+      "This browser does not support speech synthesis. " +
+      "You can still read together without audio.";
+
+    $("voiceInfo").textContent = "";
+    return;
+  }
+
+  cantoneseVoices = window.speechSynthesis
+    .getVoices()
+    .filter(isCantoneseVoice)
+    .sort((a, b) =>
+      Number(b.localService) - Number(a.localService)
+    );
+
+  if (!cantoneseVoices.length) {
+    select.append(
+      element("option", "", "No Cantonese voice found")
+    );
+
+    $("audioNotice").textContent =
+      "No Cantonese voice is available yet. Install or enable " +
+      "a Cantonese speech voice in your device settings, reopen " +
+      "Chrome, then press Refresh voices. Mandarin will not " +
+      "be substituted.";
+
+    $("voiceInfo").textContent =
+      "Voice installation and browser availability " +
+      "depend on the device.";
+
+    return;
+  }
+
+  cantoneseVoices.forEach(voice => {
+    const source = voice.localService
+      ? "device voice"
+      : "online voice";
+
+    const option = element(
+      "option",
+      "",
+      `${voice.name} · ${voice.lang} · ${source}`
+    );
+
+    option.value = voiceKey(voice);
+    select.append(option);
+  });
+
+  const voice = selectedVoice();
+
+  state.voice = voiceKey(voice);
+  select.value = state.voice;
+
+  $("audioNotice").textContent = "";
+
+  $("voiceInfo").textContent = voice.localService
+    ? "The browser reports this as a local device voice."
+    : "The browser reports this as an online voice. Spoken " +
+      "text may be sent to its speech provider.";
+
+  saveState();
+}
+
+function speak(text) {
+  const voice = selectedVoice();
+
+  if (
+    !voice ||
+    !("speechSynthesis" in window)
+  ) {
+    $("audioNotice").textContent =
+      "Cantonese audio is unavailable. Open Parent controls " +
+      "to select or refresh a Cantonese voice. A parent " +
+      "can read aloud in the meantime.";
+
+    $("parentControls").open = true;
+    return;
+  }
+
+  stopSpeech();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+
+  utterance.voice = voice;
+  utterance.lang = voice.lang;
+  utterance.rate = state.rate;
+  utterance.pitch = 1;
+  utterance.volume = 1;
+
+  utterance.onerror = event => {
+    if (
+      !["canceled", "interrupted"].includes(event.error)
+    ) {
+      $("audioNotice").textContent =
+        `Audio could not play (${event.error}). ` +
+        "Try Test voice or another Cantonese voice.";
+    }
+
+    if (currentUtterance === utterance) {
+      currentUtterance = null;
+    }
+  };
+
+  utterance.onend = () => {
+    if (currentUtterance === utterance) {
+      currentUtterance = null;
+    }
+  };
+
+  currentUtterance = utterance;
+  window.speechSynthesis.speak(utterance);
+}
+
+/* ============================================================
+   PARENT CONTROLS AND CHARACTER MAP
+   ============================================================ */
+
+function renderParents() {
+  $("startDate").value = state.start;
+  $("previewAll").checked = state.preview;
+  $("speechRate").value = state.rate;
+
+  $("rateLabel").textContent =
+    `${Number(state.rate).toFixed(2)}×`;
+
+  const select = $("lessonSelect");
+  select.replaceChildren();
+
+  DAYS.forEach((day, index) => {
+    const complete = state.completed[index] ? "✓ " : "";
+
+    const option = element(
+      "option",
+      "",
+      `${complete}Week ${day.week}, Day ${day.weekday} — ` +
+      displayDate(lessonDates[index])
+    );
+
+    option.value = index;
+    option.disabled = !allowed(index);
+
+    select.append(option);
+  });
+
+  select.value = state.day;
+
+  const tbody = $("curriculumTable");
+  tbody.replaceChildren();
+
+  DAYS.forEach(day => {
+    const row = document.createElement("tr");
+
+    const complete = state.completed[day.index]
+      ? "✓ "
+      : "";
+
+    row.append(
+      element(
+        "td",
+        "",
+        `${complete}W${day.week} · D${day.weekday}`
+      ),
+      element("td", "", day.theme),
+      element(
+        "td",
+        "han",
+        day.added.join(" ") || "—"
+      ),
+      element(
+        "td",
+        "",
+        String(day.known.length)
+      )
+    );
+
+    tbody.append(row);
+  });
+
+  $("validationInfo").textContent =
+    "Curriculum check passed: 65 lessons · 650 sentences · " +
+    "104 characters. Every sentence uses only characters " +
+    "introduced by that lesson.";
+}
+
+/* ============================================================
+   LESSON SCREENS
+   ============================================================ */
+
+function stageHeading(
+  parent,
+  badge,
+  title,
+  description
+) {
+  parent.append(
+    element("span", "badge", badge),
+    element("span", "dino", "🦕"),
+    element("h2", "", title)
+  );
+
+  if (description) {
+    parent.append(
+      element("p", "muted", description)
+    );
+  }
+}
+
+function parentSkip(parent, record) {
+  const row = element("div", "actions");
+
+  row.append(
+    button(
+      "Parent: go to sentences",
+      () => {
+        stopSpeech();
+        record.stage = "sentences";
+
+        saveState();
+        setStatus("Let's read together.");
+        render();
+      },
+      "quiet"
+    )
+  );
+
+  parent.append(row);
+}
+
+/* Character cards */
+
+function renderCards(parent, day, record) {
+  if (record.card >= record.deck.length) {
+    record.stage = "quiz";
+    saveState();
+    render();
+    return;
+  }
+
+  const char = record.deck[record.card];
+  const isNew = day.added.includes(char);
+
+  stageHeading(
+    parent,
+    `1 · Character trail · ` +
+      `${record.card + 1}/${record.deck.length}`,
+    isNew ? "Meet a new character!" : "Hello again!",
+    "Tap the character to hear it. Then hear it " +
+    "inside a sentence."
+  );
+
+  const card = button(
+    char,
+    () => speak(char),
+    `big-character${isNew ? " new" : ""}`
+  );
+
+  card.lang = "zh-Hant";
+  card.setAttribute(
+    "aria-label",
+    `Hear character ${char} in Cantonese`
+  );
+
+  const example =
+    day.sentences.find(sentence =>
+      sentence.includes(char)
+    ) ||
+    DAYS.slice(0, day.index + 1)
+      .flatMap(item => item.sentences)
+      .find(sentence => sentence.includes(char));
+
+  const context = element(
+    "p",
+    "context han",
+    example || ""
+  );
+
+  context.lang = "zh-Hant";
+
+  parent.append(card, context);
+
+  const actions = element("div", "actions");
+
+  actions.append(
+    button(
+      "🔊 Hear character",
+      () => speak(char),
+      "secondary"
+    ),
+    button(
+      "🔊 Hear sentence",
+      () => speak(example || char),
+      "secondary"
+    ),
+    button(
+      "👣 Next footprint",
+      () => {
+        stopSpeech();
+
+        state.charStats[char] = ++state.tick;
+        record.card++;
+
+        if (record.card >= record.deck.length) {
+          record.stage = "quiz";
+        }
+
+        saveState();
+        setStatus("A lovely little step!");
+        render();
+      },
+      "gold"
+    )
+  );
+
+  parent.append(actions);
+  parentSkip(parent, record);
+}
+
+/* Listening game */
+
+function renderQuiz(parent, day, record) {
+  if (record.quiz >= record.questions.length) {
+    record.stage = "sentences";
+    saveState();
+    render();
+    return;
+  }
+
+  const target = record.questions[record.quiz];
+
+  stageHeading(
+    parent,
+    `2 · Dinosaur eggs · ` +
+      `${record.quiz + 1}/${record.questions.length}`,
+    "Which egg has that sound?",
+    "Press Listen, then tap a character. There is no timer."
+  );
+
+  parent.append(
+    button(
+      "🔊 Listen",
+      () => speak(target),
+      "gold"
+    )
+  );
+
+  const distractors = shuffle(
+    day.known.filter(char => char !== target)
+  ).slice(0, 2);
+
+  const choices = shuffle([
+    target,
+    ...distractors
+  ]);
+
+  const grid = element("div", "choices");
+
+  choices.forEach(char => {
+    const choice = button(
+      char,
+      () => {
+        if (char !== target) {
+          setStatus(
+            "🦕 Let's listen again and try another egg."
+          );
+
+          speak(target);
+          return;
+        }
+
+        stopSpeech();
+
+        record.quiz++;
+
+        if (
+          record.quiz >= record.questions.length
+        ) {
+          record.stage = "sentences";
+        }
+
+        saveState();
+        render();
+
+        setStatus(
+          "🥚 You found it! Let's keep exploring."
+        );
+      },
+      "choice"
+    );
+
+    choice.lang = "zh-Hant";
+
+    choice.setAttribute(
+      "aria-label",
+      `Choose ${char}`
+    );
+
+    grid.append(choice);
+  });
+
+  parent.append(grid);
+
+  const clue = document.createElement("details");
+
+  clue.append(
+    element("summary", "", "Parent clue"),
+    element("p", "context han", target)
+  );
+
+  parent.append(clue);
+  parentSkip(parent, record);
+}
+
+/* Progressive sentence reading */
+
+function renderSentences(parent, day, record) {
+  const sentence =
+    day.sentences[record.sentence];
+
+  const total =
+    characters(sentence).length;
+
+  record.reveal = Math.min(
+    record.reveal,
+    total
+  );
+
+  stageHeading(
+    parent,
+    `3 · Reading trail · Sentence ` +
+      `${record.sentence + 1}/10`,
+    "Help Dino follow the footprints",
+    "Reveal one character at a time. Gold characters " +
+    "are new today."
+  );
+
+  const progress =
+    document.createElement("progress");
+
+  progress.max = 10;
+  progress.value = record.sentence;
+
+  progress.setAttribute(
+    "aria-label",
+    "Sentences practised"
+  );
+
+  parent.append(progress);
+
+  const line = element("div", "sentence");
+
+  line.lang = "zh-Hant";
+
+  line.setAttribute(
+    "aria-label",
+    "Sentence character tiles"
+  );
+
+  let position = 0;
+
+  Array.from(sentence).forEach(char => {
+    if (!isHan(char)) {
+      line.append(
+        element(
+          "span",
+          "punctuation",
+          record.reveal >= total ? char : ""
+        )
+      );
+
+      return;
+    }
+
+    const visible =
+      position < record.reveal;
+
+    position++;
+
+    if (!visible) {
+      const hidden = element(
+        "button",
+        "tile hidden",
+        "·"
+      );
+
+      hidden.disabled = true;
+
+      hidden.setAttribute(
+        "aria-label",
+        "Hidden character"
+      );
+
+      line.append(hidden);
+      return;
+    }
+
+    const tile = button(
+      char,
+      () => speak(char),
+      `tile${day.added.includes(char) ? " new" : ""}`
+    );
+
+    tile.setAttribute(
+      "aria-label",
+      `Hear ${char}`
+    );
+
+    line.append(tile);
+  });
+
+  parent.append(line);
+
+  const revealActions =
+    element("div", "actions");
+
+  const revealNext = button(
+    "👣 Reveal next",
+    () => {
+      record.reveal = Math.min(
+        total,
+        record.reveal + 1
+      );
+
+      saveState();
+      render();
+    },
+    "gold"
+  );
+
+  revealNext.disabled =
+    record.reveal >= total;
+
+  const revealAll = button(
+    "🌿 Show sentence",
+    () => {
+      record.reveal = total;
+      saveState();
+      render();
+    },
+    "secondary"
+  );
+
+  revealAll.disabled =
+    record.reveal >= total;
+
+  revealActions.append(
+    revealNext,
+    revealAll,
+    button(
+      "🔊 Hear sentence",
+      () => speak(sentence),
+      "secondary"
+    )
+  );
+
+  parent.append(revealActions);
+
+  const navigation =
+    element("div", "actions");
+
+  const back = button(
+    "← Previous",
+    () => {
+      stopSpeech();
+
+      record.sentence--;
+      record.reveal = 0;
+
+      saveState();
+      render();
+    },
+    "quiet"
+  );
+
+  back.disabled =
+    record.sentence === 0;
+
+  const next = button(
+    record.sentence === 9
+      ? "🥚 Finish adventure"
+      : "We read it! →",
+    () => {
+      stopSpeech();
+
+      if (record.sentence === 9) {
+        record.stage = "done";
+        state.completed[state.day] = true;
+      } else {
+        record.sentence++;
+        record.reveal = 0;
+      }
+
+      saveState();
+      setStatus("");
+      render();
+    },
+    "gold"
+  );
+
+  next.disabled =
+    record.reveal < total;
+
+  navigation.append(back, next);
+  parent.append(navigation);
+
+  parent.append(
+    element(
+      "p",
+      "muted",
+      "Reading together counts. You do not need to test " +
+      "your child or finish all ten today."
+    )
+  );
+}
+
+/* Completion screen */
+
+function completedCount() {
+  return DAYS.filter(
+    day => state.completed[day.index]
+  ).length;
+}
+
+function renderDone(parent, day) {
+  stageHeading(
+    parent,
+    "Adventure complete",
+    "A dinosaur egg has hatched!",
+    "You explored some Chinese together. " +
+    "That is worth celebrating."
+  );
+
+  parent.append(
+    element(
+      "div",
+      "dino hatch",
+      ["🦕", "🦖"][day.index % 2]
+    )
+  );
+
+  const count = completedCount();
+
+  parent.append(
+    element(
+      "p",
+      "",
+      `${count} of 65 adventures practised · ` +
+      `${count} dinosaur eggs collected`
+    )
+  );
+
+  const collection =
+    element("div", "collection");
+
+  collection.setAttribute(
+    "aria-label",
+    `${count} collected dinosaurs`
+  );
+
+  for (
+    let i = 0;
+    i < Math.min(count, 12);
+    i++
+  ) {
+    collection.append(
+      element(
+        "span",
+        "",
+        i % 2 ? "🦖" : "🦕"
+      )
+    );
+  }
+
+  parent.append(collection);
+
+  if (count > 12) {
+    parent.append(
+      element(
+        "p",
+        "muted",
+        `…and ${count - 12} more dinosaurs in your herd.`
+      )
+    );
+  }
+
+  const actions =
+    element("div", "actions");
+
+  actions.append(
+    button(
+      "🔁 Practise this adventure again",
+      restartLesson,
+      "secondary"
+    )
+  );
+
+  const next = day.index + 1;
+
+  if (
+    next < DAYS.length &&
+    allowed(next)
+  ) {
+    actions.append(
+      button(
+        "👣 Next available adventure",
+        () => selectDay(next),
+        "gold"
+      )
+    );
+  } else if (next < DAYS.length) {
+    parent.append(
+      element(
+        "p",
+        "muted",
+        "The next adventure is scheduled for " +
+        `${displayDate(lessonDates[next])}. ` +
+        "You can stop here for today."
+      )
+    );
+  } else {
+    parent.append(
+      element(
+        "p",
+        "muted",
+        "You have reached the end of the plan. " +
+        "Revisit any favourite adventure whenever you like."
+      )
+    );
+  }
+
+  parent.append(actions);
+}
+
+function renderWaiting(parent) {
+  stageHeading(
+    parent,
+    "Your adventure is getting ready",
+    "Dino is waiting for you",
+    "This lesson is scheduled for " +
+    `${displayDate(lessonDates[state.day])}.`
+  );
+
+  parent.append(
+    element(
+      "p",
+      "muted",
+      "A parent can change the first lesson date or " +
+      "enable future-lesson preview."
+    )
+  );
+}
+
+/* Main screen renderer */
+
+function render() {
+  const day = DAYS[state.day];
+
+  const meta = $("lessonMeta");
+
+  meta.replaceChildren(
+    element(
+      "span",
+      "badge",
+      `Week ${day.week} · Day ${day.weekday}`
+    ),
+    element(
+      "span",
+      "badge",
+      day.theme
+    ),
+    element(
+      "span",
+      "badge",
+      `${completedCount()} 🥚`
+    )
+  );
+
+  const parent = $("play");
+
+  parent.replaceChildren();
+  parent.className = "panel center";
+
+  renderParents();
+
+  if (!allowed(state.day)) {
+    renderWaiting(parent);
+    return;
+  }
+
+  const record = getRecord();
+
+  if (record.stage === "cards") {
+    renderCards(parent, day, record);
+  }
+
+  if (record.stage === "quiz") {
+    renderQuiz(parent, day, record);
+  }
+
+  if (record.stage === "sentences") {
+    renderSentences(parent, day, record);
+  }
+
+  if (record.stage === "done") {
+    renderDone(parent, day);
+  }
+}
+
+/* ============================================================
+   BUTTONS AND SETTINGS
+   ============================================================ */
+
+function restartLesson() {
+  if (!allowed(state.day)) return;
+
+  if (
+    !confirm(
+      "Restart this lesson? Collected dinosaur eggs " +
+      "will be kept."
+    )
+  ) {
+    return;
+  }
+
+  stopSpeech();
+
+  state.records[state.day] =
+    createRecord(state.day);
+
+  saveState();
+  setStatus("");
+  render();
+}
+
+function bindEvents() {
+  $("voiceSelect").addEventListener(
+    "change",
+    event => {
+      stopSpeech();
+
+      state.voice = event.target.value;
+
+      saveState();
+      refreshVoices();
+    }
+  );
+
+  $("refreshVoices").addEventListener(
+    "click",
+    refreshVoices
+  );
+
+  $("testVoice").addEventListener(
+    "click",
+    () => {
+      speak(
+        "你好。早安。我們一起看書。"
+      );
+    }
+  );
+
+  $("stopAudio").addEventListener(
+    "click",
+    stopSpeech
+  );
+
+  $("speechRate").addEventListener(
+    "input",
+    event => {
+      state.rate =
+        Number(event.target.value);
+
+      $("rateLabel").textContent =
+        `${state.rate.toFixed(2)}×`;
+
+      saveState();
+    }
+  );
+
+  $("startDate").addEventListener(
+    "change",
+    event => {
+      if (
+        !parseLocalDate(event.target.value)
+      ) {
+        event.target.value = state.start;
+        return;
+      }
+
+      stopSpeech();
+
+      state.start =
+        event.target.value;
+
+      updateSchedule();
+
+      state.day =
+        recommendedDay();
+
+      saveState();
+      setStatus("");
+      render();
+    }
+  );
+
+  $("previewAll").addEventListener(
+    "change",
+    event => {
+      stopSpeech();
+
+      state.preview =
+        event.target.checked;
+
+      if (!allowed(state.day)) {
+        state.day =
+          recommendedDay();
+      }
+
+      saveState();
+      render();
+    }
+  );
+
+  $("lessonSelect").addEventListener(
+    "change",
+    event => {
+      selectDay(
+        Number(event.target.value)
+      );
+    }
+  );
+
+  $("todayButton").addEventListener(
+    "click",
+    () => {
+      stopSpeech();
+
+      state.day =
+        recommendedDay();
+
+      state.visit =
+        localISO();
+
+      saveState();
+      setStatus("");
+      render();
+    }
+  );
+
+  $("repeatLesson").addEventListener(
+    "click",
+    restartLesson
+  );
+
+  $("exportProgress").addEventListener(
+    "click",
+    () => {
+      const backup = {
+        exportedAt:
+          new Date().toISOString(),
+        app:
+          "Dino Chinese Adventure",
+        progress:
+          state
+      };
+
+      const blob = new Blob(
+        [JSON.stringify(backup, null, 2)],
+        { type: "application/json" }
+      );
+
+      const url =
+        URL.createObjectURL(blob);
+
+      const link =
+        document.createElement("a");
+
+      link.href = url;
+
+      link.download =
+        `dino-reading-progress-${localISO()}.json`;
+
+      document.body.append(link);
+      link.click();
+      link.remove();
+
+      setTimeout(
+        () => URL.revokeObjectURL(url),
+        1000
+      );
+    }
+  );
+
+  $("resetProgress").addEventListener(
+    "click",
+    () => {
+      if (
+        !confirm(
+          "Erase all saved progress and collected " +
+          "dinosaurs in this browser?"
+        )
+      ) {
+        return;
+      }
+
+      stopSpeech();
+
+      state = defaults();
+
+      updateSchedule();
+      saveState();
+
+      setStatus(
