@@ -332,28 +332,55 @@
     const before = Number(data.food);
 
    busy = true;
+
+    /*
+      Wait until the original Feed button has spent the snack
+      and rebuilt the dinosaur park.
+    */
     setTimeout(() => {
-      const after = Number(park()?.food);
+      try {
+        const after = Number(park()?.food);
 
-      /*
-        Animate only if the original action actually spent
-        exactly one snack.
-      */
-      if (after !== before - 1) {
+        if (after !== before - 1) {
+          busy = false;
+          console.warn(
+            "Feeding animation skipped: no snack was spent."
+          );
+          return;
+        }
+
+        const currentCard = findCurrentCard(name);
+
+        if (!currentCard) {
+          busy = false;
+          console.warn(
+            "Feeding animation skipped: dinosaur card not found."
+          );
+          return;
+        }
+
+        animateFeeding(currentCard, name);
+
+      } catch (error) {
         busy = false;
-        return;
+        console.error("Feeding animation error:", error);
       }
-
-      const currentCard = findCurrentCard(name);
-
-      if (!currentCard) {
-        busy = false;
-        return;
-      }
-
-     animateFeeding(currentCard, name);
     }, 0);
+
   }, true);
 
-  console.info("Happy dinosaur feeding loaded.");
+  /*
+    Visible confirmation that the repaired file loaded.
+  */
+  const controls = document.getElementById("parentControls");
+
+  if (controls) {
+    const confirmation = document.createElement("p");
+    confirmation.textContent = "✅ Feeding animation: version 3";
+    confirmation.style.cssText =
+      "color:#215c45;font-weight:700;margin-top:20px;";
+    controls.append(confirmation);
+  }
+
+  console.info("Happy dinosaur feeding version 3 loaded.");
 })();
