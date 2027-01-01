@@ -1091,4 +1091,142 @@
     ));
   }
 
-  function install
+  function installReport() {
+    if ($("learningReport")) return;
+
+    const details = node(
+      "details",
+      "learning-report"
+    );
+
+    details.id = "learningReport";
+
+    details.append(
+      node("summary", "", "📊 Learning results"),
+      node("div", "", "")
+    );
+
+    details.lastElementChild.id =
+      "learningReportContent";
+
+    details.addEventListener("toggle", () => {
+      if (details.open) drawReport();
+    });
+
+    $("parentControls").append(details);
+  }
+
+  /*
+    Answer footprints are separate from the egg meter.
+    The egg meter measures adventure completion,
+    not reading ability.
+  */
+  function updateEggDisplay(record) {
+    const box = document.querySelector(
+      "#play > .egg-box"
+    );
+
+    if (!box) return;
+
+    const rows = runRows(record);
+
+    const points = rows.reduce(
+      (sum, row) => sum + row.points,
+      0
+    );
+
+    const learning = record.learning;
+    let progress = 0;
+
+    if (record.stage === "cards") {
+      progress = Math.round(
+        20 * record.card /
+        Math.max(1, record.deck.length)
+      );
+    } else if (record.stage === "quiz") {
+      progress = 20 + Math.round(
+        20 * learning.quizPosition /
+        Math.max(1, learning.quiz.length)
+      );
+    } else if (record.stage === "sentences") {
+      const finished = learning.sentences.filter(
+        question => question.result
+      ).length;
+
+      progress = 40 + finished * 6;
+    } else {
+      progress = 100;
+    }
+
+    box.replaceChildren(
+      node(
+        "div",
+        "egg-picture",
+        progress >= 100
+          ? "✨🥚✨"
+          : progress >= 40
+            ? "🐣"
+            : "🥚"
+      ),
+      node(
+        "p",
+        "egg-caption",
+        record.stage === "cards"
+          ? "Meet the characters — teaching is unscored"
+          : "Help Dino find the way"
+      )
+    );
+
+    const meter =
+      document.createElement("progress");
+
+    meter.className = "egg-progress";
+    meter.max = 100;
+    meter.value = progress;
+
+    meter.setAttribute(
+      "aria-label",
+      "Adventure completion progress"
+    );
+
+    box.append(
+      meter,
+      node(
+        "p",
+        "park-small",
+        `👣 ${points} answer footprints · ` +
+        "2 for first try, 1 after help"
+      ),
+      node(
+        "p",
+        "park-small",
+        "The egg meter shows adventure completion, " +
+        "not reading ability."
+      )
+    );
+  }
+
+  render = function() {
+    if (allowed(state.day)) {
+      getRecord();
+    }
+
+    previousRender();
+    installReport();
+
+    if (allowed(state.day)) {
+      updateEggDisplay(getRecord());
+    }
+
+    if ($("learningReport")?.open) {
+      drawReport();
+    }
+  };
+
+  logbook();
+  render();
+
+  console.info(
+    "Dino Active Learning version 1 loaded."
+  );
+})();
