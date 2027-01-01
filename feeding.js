@@ -331,9 +331,8 @@
     const name = cardName(button.closest(".park-card"));
     const before = Number(data.food);
 
-    busy = true;
-
-    queueMicrotask(() => {
+   busy = true;
+    setTimeout(() => {
       const after = Number(park()?.food);
 
       /*
@@ -352,8 +351,8 @@
         return;
       }
 
-      animateFeeding(currentCard, name);
-    });
+     animateFeeding(currentCard, name);
+    }, 0);
   }, true);
 
   console.info("Happy dinosaur feeding loaded.");
